@@ -6,7 +6,7 @@
 #ifndef NMEA_TIME_IS_NEXT_PULSE
 #define NMEA_TIME_IS_NEXT_PULSE 0
 #endif
-
+#define PPS_AUTO_CORRECTION
 static uint32_t nominal_cps;
 static volatile uint64_t pps_posix_us;        // Unix time of the last accepted PPS
 static volatile uint64_t pps_cycles;          // cycle count at the last accepted PPS
