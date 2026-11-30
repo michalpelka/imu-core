@@ -91,6 +91,7 @@ void gps_time_on_pps(uint64_t cycles)
   // Measure the CPU clock against PPS when the previous pulse was exactly 1 s
   // earlier. Reject anything over 200 ppm off nominal (missed or false pulse)
   // and smooth by 1/8 to average out PPS jitter.
+#ifdef PPS_AUTO_CORRECTION
   if (posix_us - pps_posix_us == 1000000ULL) {
     uint64_t measured = cycles - pps_cycles;
     uint32_t limit    = nominal_cps / 5000U;
@@ -100,6 +101,7 @@ void gps_time_on_pps(uint64_t cycles)
       gps_flags |= GPS_RATE_CAL;
     }
   }
+#endif
   pps_cycles   = cycles;
   pps_posix_us = posix_us;
   pps_holdoff_count_ms = 0;

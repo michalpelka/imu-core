@@ -9,9 +9,12 @@
  *   - gps_time_tick_1ms()          every millisecond (SysTick)
  *
  * gps_time_to_us() then converts any cycle count to Unix time in µs, using the
- * CPU clock rate measured between pulses (crystal drift correction), and keeps
- * running at the last measured rate if PPS stops (holdover). Until the first
- * PPS it returns µs since cycle 0.
+ * CPU clock rate given to gps_time_init() and keeps running at that rate if
+ * PPS stops (holdover). Until the first PPS it returns µs since cycle 0.
+ *
+ * With PPS_AUTO_CORRECTION defined in config.h the rate is also measured
+ * between pulses (crystal drift correction, sets GPS_RATE_CAL); otherwise it
+ * stays at the init value and PPS only sets the phase.
  *
  * Which second an RMC refers to depends on the source; set
  * NMEA_TIME_IS_NEXT_PULSE in the project's config.h:
