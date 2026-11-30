@@ -12,9 +12,10 @@
  * CPU clock rate given to gps_time_init() and keeps running at that rate if
  * PPS stops (holdover). Until the first PPS it returns µs since cycle 0.
  *
- * With PPS_AUTO_CORRECTION defined in config.h the rate is also measured
- * between pulses (crystal drift correction, sets GPS_RATE_CAL); otherwise it
- * stays at the init value and PPS only sets the phase.
+ * While learning is on the rate is also measured between pulses (crystal
+ * drift correction, sets GPS_RATE_CAL); otherwise it stays where it is and
+ * PPS only sets the phase. PPS_AUTO_CORRECTION in config.h turns learning
+ * on at start; gps_time_set_learning() changes it at run time.
  *
  * Which second an RMC refers to depends on the source; set
  * NMEA_TIME_IS_NEXT_PULSE in the project's config.h:
@@ -40,6 +41,12 @@ void     gps_time_set_nmea(uint64_t posix_us);
 void     gps_time_tick_1ms(void);
 uint64_t gps_time_to_us(uint64_t cycles);
 uint8_t  gps_time_status(void);
+
+// Whether accepted pulses update the CPU clock rate (learning). Starts as
+// PPS_AUTO_CORRECTION in config.h (defined: on); the time source can switch
+// it, e.g. per label, to learn only while its PPS is trustworthy.
+void     gps_time_set_learning(int on);
+int      gps_time_learning(void);
 
 // Diagnostics
 uint32_t gps_time_pps_count(void);       // accepted pulses

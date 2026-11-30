@@ -13,6 +13,11 @@ static volatile uint64_t pps_cycles;          // cycle count at the last accepte
 static volatile uint32_t pps_cycles_per_sec;  // measured CPU clock
 static volatile uint64_t pending_posix_us;    // time from the newest RMC
 static volatile uint8_t  gps_flags;           // GPS_TIME_VALID, GPS_RATE_CAL
+#ifdef PPS_AUTO_CORRECTION
+static volatile uint8_t  learning = 1;        // accepted pulses update the rate
+#else
+static volatile uint8_t  learning = 0;
+#endif
 static volatile uint32_t pps_holdoff_count_ms = 1000000;
 static volatile uint32_t pps_nmea_age_ms = 1000000;
 static volatile uint32_t pps_count;
@@ -65,6 +70,9 @@ void gps_time_set_nmea(uint64_t posix_us)
   __set_PRIMASK(primask);
 }
 
+void gps_time_set_learning(int on) { learning = on != 0; }
+int  gps_time_learning(void) { return learning; }
+
 void gps_time_tick_1ms(void)
 {
   pps_holdoff_count_ms++;
@@ -91,8 +99,7 @@ void gps_time_on_pps(uint64_t cycles)
   // Measure the CPU clock against PPS when the previous pulse was exactly 1 s
   // earlier. Reject anything over 200 ppm off nominal (missed or false pulse)
   // and smooth by 1/8 to average out PPS jitter.
-#ifdef PPS_AUTO_CORRECTION
-  if (posix_us - pps_posix_us == 1000000ULL) {
+  if (learning && posix_us - pps_posix_us == 1000000ULL) {
     uint64_t measured = cycles - pps_cycles;
     uint32_t limit    = nominal_cps / 5000U;
     if (measured > nominal_cps - limit && measured < nominal_cps + limit) {
@@ -101,7 +108,6 @@ void gps_time_on_pps(uint64_t cycles)
       gps_flags |= GPS_RATE_CAL;
     }
   }
-#endif
   pps_cycles   = cycles;
   pps_posix_us = posix_us;
   pps_holdoff_count_ms = 0;
